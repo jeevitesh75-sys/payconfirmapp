@@ -1,0 +1,264 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#0b0f14"><title>PayConfirm Admin</title>
+<style>
+:root{--bg:#0b0f14;--card:#121923;--line:#1f2a38;--ink:#eaf0f7;--mute:#8da0b5;--acc:#2ee59d;--warn:#ffb84d;--bad:#ff7b7b;--blue:#6ea8ff;--field:#0b1118}
+@media (prefers-color-scheme:light){:root{--bg:#f3f6fa;--card:#fff;--line:#dde5ee;--ink:#0f1722;--mute:#5d6f84;--acc:#0aa56b;--warn:#b86e00;--bad:#d03a3a;--blue:#2b6bd6;--field:#f3f6fa}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:60px}
+[hidden]{display:none !important}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+input{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
+input:focus{outline:2px solid var(--acc);border-color:transparent}
+.btn{background:var(--acc);color:#04130c;font-weight:800;border-radius:12px;padding:12px 18px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:9px 14px;font-size:14px}
+.btn[disabled]{opacity:.6}
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login .box{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;text-align:center}
+.login h1{font-size:22px;margin-bottom:4px}
+.login p{color:var(--mute);margin-bottom:18px;font-size:14px}
+.login input{margin-bottom:12px}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:10px}
+/* header */
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 0 10px}
+.logo{font-weight:800;font-size:19px;letter-spacing:-.02em}.logo b{color:var(--acc)}
+.live{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 var(--acc);animation:pulse 2s infinite}
+.dot.off{background:var(--bad);animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.out{background:transparent;color:var(--mute);font-size:13px;text-decoration:underline;padding:4px}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 16px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;min-width:0}
+.st .l{color:var(--mute);font-size:12px}
+.st .v{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-top:2px;overflow-wrap:anywhere}
+.st .s{color:var(--mute);font-size:12px}
+.st.hot{border-color:var(--warn)}
+.st.hot .v{color:var(--warn)}
+/* tabs + search */
+.tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
+.tabs button{flex:1;background:transparent;color:var(--mute);border-radius:9px;padding:9px;font-weight:700}
+.tabs button.on{background:var(--acc);color:#04130c}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:10px 0 14px;padding-bottom:2px}
+.chip{flex:none;background:var(--card);border:1px solid var(--line);color:var(--mute);border-radius:99px;padding:6px 14px;font-size:13px;font-weight:700}
+.chip.on{color:var(--acc);border-color:var(--acc)}
+/* cards */
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.c.pend{border-color:rgba(255,184,77,.55)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.amt{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.b{font-size:12px;font-weight:800;border-radius:99px;padding:4px 11px;white-space:nowrap}
+.b.paid,.b.matched{background:rgba(46,229,157,.15);color:var(--acc)}
+.b.pending,.b.unmatched{background:rgba(255,184,77,.16);color:var(--warn)}
+.b.expired,.b.duplicate{background:rgba(141,160,181,.16);color:var(--mute)}
+.b.ambiguous{background:rgba(255,123,123,.16);color:var(--bad)}
+.who{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.upi{background:var(--field);border:1px solid var(--line);border-radius:9px;padding:5px 10px;font-weight:700;word-break:break-all;text-align:left}
+.upi.none{font-weight:500;color:var(--mute)}
+.mail{color:var(--mute);font-size:13px;word-break:break-all}
+.meta{color:var(--mute);font-size:13px;margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.meta button{background:transparent;color:var(--blue);padding:0;font-size:13px}
+.mk{margin-top:12px;width:100%}
+.txt{color:var(--mute);font-size:13px;margin-top:8px;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.txt.open{display:block}
+.hint{color:var(--warn);font-size:13px;margin-top:8px}
+.empty{text-align:center;color:var(--mute);padding:36px 10px}
+/* modal + toast */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:end center;z-index:20;padding:12px}
+.sheet{width:100%;max-width:460px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.sheet h3{font-size:19px;margin-bottom:6px}
+.sheet .sum{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;font-size:14px}
+.sheet .sum b{font-size:20px}
+.sheet .row{display:flex;gap:10px;margin-top:14px}.sheet .row button{flex:1}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;font-size:14px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+</style></head><body>
+
+<div id="login" class="login" hidden>
+  <div class="box">
+    <h1>Pay<span style="color:var(--acc)">Confirm</span></h1>
+    <p>Enter your API key to open the admin.</p>
+    <input id="k" type="password" placeholder="API_KEY" autocomplete="off">
+    <button class="btn" id="go" style="width:100%">Open admin</button>
+    <div class="err" id="lerr"></div>
+  </div>
+</div>
+
+<div id="app" class="wrap" hidden>
+  <header>
+    <div class="logo">Pay<b>Confirm</b></div>
+    <div class="live"><span class="dot" id="dot"></span><span id="liveTx">Live</span><button class="out" id="out">Log out</button></div>
+  </header>
+
+  <div class="stats">
+    <div class="st" id="stWait"><div class="l">Waiting</div><div class="v" id="vWait">0</div><div class="s" id="sWait"></div></div>
+    <div class="st"><div class="l">Paid today</div><div class="v" id="vToday">₹0</div><div class="s" id="sToday"></div></div>
+    <div class="st" id="stUn"><div class="l">Unmatched</div><div class="v" id="vUn">0</div><div class="s">credits</div></div>
+  </div>
+
+  <div class="tabs"><button id="tPay" class="on">Payments</button><button id="tCred">Credits seen</button></div>
+  <input id="q" type="search" placeholder="Search UPI ID, email, amount, UTR" autocomplete="off">
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+</div>
+
+<div id="modal" class="mask" hidden>
+  <div class="sheet">
+    <h3>Mark as paid</h3>
+    <div class="sum" id="mSum"></div>
+    <input id="mUtr" inputmode="numeric" maxlength="12" placeholder="UTR, 12 digits (optional)" autocomplete="off">
+    <p class="hint">Only do this after the money is in your bank.</p>
+    <div class="row"><button class="btn ghost" id="mNo">Cancel</button><button class="btn" id="mYes">Confirm paid</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var KEY=sessionStorage.getItem("k")||"";
+var P=[],I=[],tab="pay",flt="all",busy=false,target=null,tt;
+
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("show")},1800)}
+function copy(t){try{navigator.clipboard.writeText(t).then(function(){toast("Copied")},function(){toast("Copy failed")})}catch(e){toast("Copy failed")}}
+function ago(ms){var s=Math.max(0,Math.floor((Date.now()-ms)/1000));if(s<60)return s+"s ago";if(s<3600)return Math.floor(s/60)+"m ago";if(s<86400)return Math.floor(s/3600)+"h ago";return new Date(ms).toLocaleDateString()}
+function left(ms){var s=Math.floor((ms-Date.now())/1000);if(s<=0)return "expiring";return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+function rs(n){return "₹"+(Math.round(n*100)/100).toFixed(2).replace(".00","")}
+
+function showLogin(msg){$("app").hidden=true;$("login").hidden=false;$("lerr").textContent=msg||""}
+async function api(path,opts){
+  opts=opts||{};opts.headers=Object.assign({Authorization:"Bearer "+KEY},opts.headers||{});
+  var r=await fetch(path,opts);
+  if(r.status===401){var e=new Error("auth");e.auth=true;throw e}
+  var d=await r.json().catch(function(){return {}});
+  if(!r.ok)throw new Error(d.error||"Error");
+  return d
+}
+
+async function load(){
+  if(!KEY||busy)return;busy=true;
+  try{
+    var res=await Promise.all([api("/api/admin/payments"),api("/api/admin/incoming")]);
+    P=res[0];I=res[1];
+    $("login").hidden=true;$("app").hidden=false;
+    $("dot").className="dot";$("liveTx").textContent="Live";
+    render();
+  }catch(e){
+    if(e.auth){KEY="";sessionStorage.removeItem("k");showLogin("Wrong API key")}
+    else{$("dot").className="dot off";$("liveTx").textContent="Offline"}
+  }
+  busy=false
+}
+
+function render(){
+  var wait=P.filter(function(x){return x.status==="pending"});
+  var d0=new Date();d0.setHours(0,0,0,0);
+  var today=P.filter(function(x){return x.status==="paid"&&(x.paidAt||x.createdAt)>=d0.getTime()});
+  var un=I.filter(function(x){return x.status==="unmatched"||x.status==="ambiguous"});
+  $("vWait").textContent=wait.length;
+  $("sWait").textContent=rs(wait.reduce(function(a,x){return a+parseFloat(x.amount)},0))+" pending";
+  $("vToday").textContent=rs(today.reduce(function(a,x){return a+parseFloat(x.amount)},0));
+  $("sToday").textContent=today.length+(today.length===1?" payment":" payments");
+  $("vUn").textContent=un.length;
+  $("stUn").className=un.length?"st hot":"st";
+  document.title=(wait.length?"("+wait.length+") ":"")+"PayConfirm Admin";
+
+  var chips=$("chips");chips.replaceChildren();
+  if(tab==="pay"){
+    [["all","All"],["pending","Pending"],["paid","Paid"],["expired","Expired"]].forEach(function(c){
+      var n=c[0]==="all"?P.length:P.filter(function(x){return x.status===c[0]}).length;
+      var b=el("button","chip"+(flt===c[0]?" on":""),c[1]+" "+n);
+      b.onclick=function(){flt=c[0];render()};chips.appendChild(b)
+    })
+  }
+  var list=$("list");list.replaceChildren();
+  var q=$("q").value.trim().toLowerCase();
+  if(tab==="pay"){
+    var rows=P.filter(function(x){
+      return (flt==="all"||x.status===flt)&&(!q||[x.orderId,x.payer,x.note,x.amount,x.utr,x.status].join(" ").toLowerCase().indexOf(q)>-1)});
+    if(!rows.length)list.appendChild(el("div","empty","No payments found."));
+    rows.forEach(function(x){list.appendChild(payCard(x))})
+  }else{
+    var cr=I.filter(function(x){return !q||[x.utr,x.text,x.status,x.source,(x.amountPaise/100).toFixed(2)].join(" ").toLowerCase().indexOf(q)>-1});
+    if(!cr.length)list.appendChild(el("div","empty","No credits seen yet."));
+    cr.forEach(function(x){list.appendChild(credCard(x))})
+  }
+}
+
+function payCard(x){
+  var c=el("div","c"+(x.status==="pending"?" pend":""));
+  var top=el("div","top");
+  top.appendChild(el("div","amt","₹"+x.amount));
+  top.appendChild(el("span","b "+x.status,x.status==="pending"?"Pending · "+left(x.expiresAt):x.status.charAt(0).toUpperCase()+x.status.slice(1)));
+  c.appendChild(top);
+  var who=el("div","who");
+  if(x.payer){var u=el("button","upi",x.payer);u.title="Tap to copy";u.onclick=function(){copy(x.payer)};who.appendChild(u)}
+  else who.appendChild(el("span","upi none","No UPI ID given"));
+  if(x.note)who.appendChild(el("span","mail",x.note));
+  c.appendChild(who);
+  var m=el("div","meta");
+  m.appendChild(el("span",null,ago(x.createdAt)));
+  var o=el("button",null,"Order "+String(x.orderId).slice(0,8));o.onclick=function(){copy(x.orderId)};m.appendChild(o);
+  if(x.status==="paid"){
+    m.appendChild(el("span",null,"Paid "+ago(x.paidAt||x.createdAt)+" · "+(x.paidBy||"auto")));
+    if(x.utr){var ub=el("button",null,"UTR "+x.utr);ub.onclick=function(){copy(x.utr)};m.appendChild(ub)}
+  }
+  c.appendChild(m);
+  if(x.status!=="paid"){var b=el("button","btn mk","Mark as paid");b.onclick=function(){openModal(x)};c.appendChild(b)}
+  return c
+}
+
+function credCard(x){
+  var c=el("div","c");
+  var top=el("div","top");
+  top.appendChild(el("div","amt","₹"+(x.amountPaise/100).toFixed(2)));
+  top.appendChild(el("span","b "+x.status,x.status.charAt(0).toUpperCase()+x.status.slice(1)));
+  c.appendChild(top);
+  var m=el("div","meta");
+  m.appendChild(el("span",null,ago(x.createdAt)));
+  m.appendChild(el("span",null,x.source||"sms"));
+  if(x.utr){var ub=el("button",null,"UTR "+x.utr);ub.onclick=function(){copy(x.utr)};m.appendChild(ub)}
+  c.appendChild(m);
+  var t=el("div","txt",x.text||"");t.onclick=function(){t.classList.toggle("open")};c.appendChild(t);
+  if(x.status==="unmatched")c.appendChild(el("div","hint","No open payment has this exact amount. Find the buyer in Payments and tap Mark as paid. Tap UTR to copy it."));
+  if(x.status==="ambiguous")c.appendChild(el("div","hint","More than one open payment has this amount, so it was not auto-matched. Mark the right one as paid."));
+  return c
+}
+
+function openModal(x){
+  target=x;
+  var s=$("mSum");s.replaceChildren();
+  var b=el("b",null,"₹"+x.amount);s.appendChild(b);
+  s.appendChild(el("div",null,x.payer||"No UPI ID given"));
+  if(x.note)s.appendChild(el("div",null,x.note));
+  $("mUtr").value="";$("modal").hidden=false
+}
+function closeModal(){$("modal").hidden=true;target=null}
+
+$("mNo").onclick=closeModal;
+$("modal").onclick=function(e){if(e.target===$("modal"))closeModal()};
+$("mYes").onclick=async function(){
+  if(!target)return;
+  var u=$("mUtr").value.trim();
+  if(u&&!/^[0-9]{12}$/.test(u)){toast("UTR must be 12 digits, or leave empty");return}
+  var btn=$("mYes");btn.disabled=true;
+  try{
+    await api("/api/admin/payments/"+target.paymentId+"/mark-paid",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({utr:u})});
+    toast("Marked as paid");closeModal();busy=false;load()
+  }catch(e){toast(e.message||"Failed")}
+  btn.disabled=false
+};
+
+$("tPay").onclick=function(){tab="pay";$("tPay").className="on";$("tCred").className="";render()};
+$("tCred").onclick=function(){tab="cred";$("tCred").className="on";$("tPay").className="";render()};
+$("stUn").onclick=function(){$("tCred").onclick()};
+$("q").oninput=render;
+$("out").onclick=function(){KEY="";sessionStorage.removeItem("k");showLogin("")};
+$("go").onclick=function(){KEY=$("k").value.trim();if(!KEY)return;sessionStorage.setItem("k",KEY);$("lerr").textContent="";load()};
+$("k").onkeydown=function(e){if(e.key==="Enter")$("go").onclick()};
+
+if(KEY)load();else showLogin("");
+setInterval(function(){if(KEY&&!document.hidden)load()},4000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)load()});
+</script></body></html>

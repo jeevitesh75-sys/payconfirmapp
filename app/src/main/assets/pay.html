@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Pay</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--acc:#16a34a;--warn:#b45309;--warnbg:#fffbeb}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0f14;--card:#121923;--ink:#eaf0f7;--mute:#8da0b5;--line:#1f2a38;--acc:#2ee59d;--warn:#ffb84d;--warnbg:#2a2110}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;padding:20px 14px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 20px;max-width:400px;width:100%;text-align:center}
+.m{color:var(--mute);font-size:14px;margin:0}
+.a{font-size:42px;font-weight:800;letter-spacing:-.02em;margin:4px 0 10px}
+.w{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px;margin:6px 0 14px}
+.q.big{width:290px;max-width:88%}
+.q{display:block;margin:10px auto;width:220px;max-width:70%;border-radius:12px;background:#fff;padding:8px}
+.b{display:block;background:var(--acc);color:#04130c;border:0;border-radius:14px;padding:15px;font-size:18px;font-weight:800;text-decoration:none;margin:14px 0 6px;width:100%}
+.st{text-align:left;font-size:15px;line-height:1.5;padding-left:22px;margin:14px 0}
+.st li{margin:6px 0}
+.r{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0;flex-wrap:wrap;font-size:15px}
+.r b{word-break:break-all}
+.cp{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer;font:inherit;font-size:13px}
+.ok{color:var(--acc);font-size:56px;line-height:1}
+.hide{display:none}
+</style></head><body><div class="c" id="c">Loading…</div>
+<script>
+const ID="__PAYMENT_ID__";let drawn=false,done=false,T;const c=document.getElementById("c");
+const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);const mobile=ios||/Android/i.test(navigator.userAgent);
+function el(t,cls,txt){const e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function copy(t,btn){try{navigator.clipboard.writeText(t).then(()=>{const o=btn.textContent;btn.textContent="Copied";setTimeout(()=>btn.textContent=o,1500)})}catch(e){}}
+function row(label,val){const r=el("div","r");r.append(el("span","m",label),el("b",null,val));const b=el("button","cp","Copy");b.onclick=()=>copy(val,b);r.append(b);return r}
+async function tick(){clearTimeout(T);try{const d=await (await fetch("/api/payments/"+ID)).json();
+if(d.error){c.textContent=d.error;return}
+if(d.status==="paid"){done=true;c.replaceChildren(el("div","ok","✓"),el("h2",null,"Payment received"),el("p","m","₹"+d.amount));
+if(d.returnUrl){setTimeout(()=>location.href=d.returnUrl+(d.returnUrl.includes("?")?"&":"?")+"paymentId="+ID,1500)}return}
+if(d.status==="expired"){done=true;c.replaceChildren(el("h2",null,"This payment link expired"),el("p","m","Please go back and start again."));return}
+if(!drawn){drawn=true;
+const kids=[];
+if(d.merchant)kids.push(el("p","m","Pay to "+d.merchant));
+kids.push(el("p","m","Amount to pay"),el("div","a","₹"+d.amount));
+kids.push(el("div","w","Type exactly ₹"+d.amount+", with the paise. Do not round it."));
+const img=el("img","q");img.src="/qr.png";img.alt="UPI QR";img.onerror=()=>img.remove();
+if(d.qrOnly)img.classList.add("big");
+kids.push(img);
+if(d.qrOnly){kids.push(el("p","m","Scan this QR in your UPI app to pay."));if(mobile){const sv=el("a","b","Save QR image");sv.href="/qr.png";sv.download="payment-qr.png";kids.push(sv,el("p","m","On this phone: save the QR (or take a screenshot), open your UPI app, tap Scan, and choose the image from your gallery."))}else kids.push(el("p","m","Scan it with the UPI app on your phone."))}
+else if(ios){const back=el("div","w hide","After you pay, come back to this page: switch back to Safari. It confirms by itself and takes you to the shop.");const q=d.payLink.replace(/^upi:\/\/pay\?/,"");
+const apps=[["PhonePe","phonepe://pay?"+q],["Google Pay","gpay://upi/pay?"+q],["Paytm","paytmmp://pay?"+q]];
+kids.push(el("p","m","Tap the app you use:"));apps.forEach(([n,u])=>{const a=el("a","b","Pay with "+n);a.href=u;a.onclick=()=>back.classList.remove("hide");kids.push(a)});
+kids.push(back,el("p","m","Or scan the QR with any UPI app. Enter the amount above and pay."))}
+else if(mobile){const a=el("a","b","Pay now");a.href=d.payLink;const back=el("div","w hide","After you pay, come back to this page: press Back, or switch to this browser. It confirms by itself and takes you to the shop.");a.onclick=()=>{back.classList.remove("hide")};kids.push(a,back,el("p","m","Opens your UPI app. Enter the amount above and pay."))}
+else kids.push(el("p","m","Scan the QR with any UPI app, enter the amount above and pay."));
+const ol=el("ol","st");[d.qrOnly?(mobile?"Save the QR, open your UPI app, tap Scan and pick the image":"Scan the QR with your UPI app"):"Open your UPI app (tap Pay now, or scan the QR)","Type the exact amount: ₹"+d.amount,"Pay, then come back to this page (press Back). It updates by itself and returns you to the shop"].forEach(t=>ol.append(el("li",null,t)));
+kids.push(ol,row("Amount",d.amount),row("UPI ID",d.upiId),el("p","m","Waiting for payment…"));
+c.replaceChildren(...kids)}
+}catch(e){}T=setTimeout(tick,3000)}tick();
+const wake=()=>{if(!done&&!document.hidden)tick()};document.addEventListener("visibilitychange",wake);window.addEventListener("focus",wake);window.addEventListener("pageshow",wake);
+</script></body></html>
